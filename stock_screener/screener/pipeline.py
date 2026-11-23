@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import metrics, yahoo
-from .universe import INDEXES, MEGACAP_MIN_CAP, UNIVERSES, sp500_constituents
+from .universe import CONSTITUENT_URLS, INDEXES, MEGACAP_MIN_CAP, UNIVERSES, index_constituents
 
 DATA_DIR = yahoo.DATA_DIR
 SNAPSHOT = DATA_DIR / "snapshot.csv"
@@ -24,8 +24,8 @@ def build(symbols: list[str] | None = None, universe: str = "megacap",
     """Build the snapshot. `extra` tickers are added to the universe and exempt from min_cap."""
     extra = [s for s in (extra or [])]
     sectors: dict[str, str] = {}
-    if symbols is None and universe == "sp500":
-        members = sp500_constituents(DATA_DIR)
+    if symbols is None and universe in CONSTITUENT_URLS:
+        members = index_constituents(universe, DATA_DIR)
         symbols = members["symbol"].tolist()
         sectors = dict(zip(members["symbol"], members["sector"]))
     elif symbols is None:

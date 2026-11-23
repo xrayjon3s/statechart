@@ -4,6 +4,7 @@ INDEXES = {
     "^GSPC": "S&P 500",
     "^IXIC": "Nasdaq Composite",
     "^DJI": "Dow Jones Industrial Average",
+    "^MID": "S&P MidCap 400",
 }
 
 # Candidate US-listed mega-caps. The pipeline filters by live market cap
@@ -17,14 +18,21 @@ MEGACAP_CANDIDATES = [
 
 MEGACAP_MIN_CAP = 200e9  # USD
 
-UNIVERSES = {"megacap": MEGACAP_CANDIDATES}  # "sp500" is fetched live: see sp500_constituents()
+UNIVERSES = {"megacap": MEGACAP_CANDIDATES}  # "sp500"/"sp400" are fetched live: see index_constituents()
 
 
-SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+CONSTITUENT_URLS = {
+    "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+    "sp400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
+}
 
 
 def sp500_constituents(data_dir, ttl_days: float = 7) -> "pd.DataFrame":
-    """Current S&P 500 members (symbol, name, sector) from Wikipedia, cached for a week.
+    return index_constituents("sp500", data_dir, ttl_days)
+
+
+def index_constituents(key: str, data_dir, ttl_days: float = 7) -> "pd.DataFrame":
+    """Current members of an S&P index (symbol, name, sector) from Wikipedia, cached for a week.
     Symbols are converted to Yahoo form (BRK.B -> BRK-B)."""
     import io
     import time
@@ -32,10 +40,10 @@ def sp500_constituents(data_dir, ttl_days: float = 7) -> "pd.DataFrame":
 
     import pandas as pd
 
-    cache = data_dir / "sp500.csv"
+    cache = data_dir / f"{key}.csv"
     if cache.exists() and time.time() - cache.stat().st_mtime < ttl_days * 86400:
         return pd.read_csv(cache)
-    req = urllib.request.Request(SP500_URL, headers={"User-Agent": "Mozilla/5.0 stock-screener/0.1"})
+    req = urllib.request.Request(CONSTITUENT_URLS[key], headers={"User-Agent": "Mozilla/5.0 stock-screener/0.1"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         html = resp.read().decode("utf-8")
     t = pd.read_html(io.StringIO(html), attrs={"id": "constituents"})[0]

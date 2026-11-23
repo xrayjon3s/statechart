@@ -323,7 +323,7 @@ footer { color: var(--muted); font-size: 12px; }
         <dt>S&amp;P 500, 5 yr</dt><dd>${fmtPct(spx.r5)}</dd>
         <dt>Dividend yield</dt><dd>${s.dy ? (s.dy * 100).toFixed(2) + "%" : "–"}</dd>
         <dt>Market cap</dt><dd>${fmtCap(s.cap)}</dd>
-        <dt>Beta vs ${s.idx === "^IXIC" ? "Nasdaq" : s.idx === "^DJI" ? "Dow" : "S&amp;P"}</dt><dd>${fmtNum(s.beta, 2)}</dd>
+        <dt>Beta vs ${s.idx === "^IXIC" ? "Nasdaq" : s.idx === "^DJI" ? "Dow" : s.idx === "^MID" ? "MidCap 400" : "S&amp;P 500"}</dt><dd>${fmtNum(s.beta, 2)}</dd>
       </dl>`;
   }
 

@@ -30,7 +30,7 @@ PRESETS = {
              "idx_cagr_5y", "excess_cagr_5y", "drawdown_52w"],
     "value": ["price", "eps_ttm", "pe_ttm", "pe_fwd", "pe_hist_median", "pe_vs_hist",
               "div_ttm", "div_yield"],
-    "index": ["index", "corr1y_^GSPC", "corr1y_^IXIC", "corr1y_^DJI", "corr_5y", "beta_1y",
+    "index": ["index", "corr1y_^GSPC", "corr1y_^IXIC", "corr1y_^DJI", "corr1y_^MID", "corr_5y", "beta_1y",
               "ret_30d", "market_move_30d", "residual_30d"],
     "dip": ["ret_30d", "drawdown_52w", "index", "idx_ret_30d", "idx_drawdown_52w", "beta_1y",
             "market_move_30d", "residual_30d", "pe_vs_hist"],
@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> None:
     r = sub.add_parser("refresh", help="fetch data and rebuild the snapshot")
     r.add_argument("--tickers", help="replace the universe with these tickers")
     r.add_argument("--add", help="add these tickers to the universe (exempt from --min-cap)")
-    r.add_argument("--universe", default="megacap", choices=["megacap", "sp500"])
+    r.add_argument("--universe", default="megacap", choices=["megacap", "sp500", "sp400"])
     r.add_argument("--min-cap", type=float); r.add_argument("--force", action="store_true")
 
     for name in ("table", "query", "screen"):

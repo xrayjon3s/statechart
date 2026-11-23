@@ -1,3 +1,4 @@
 data/
 __pycache__/
 viz/data.json
+viz/midcap/data.json
