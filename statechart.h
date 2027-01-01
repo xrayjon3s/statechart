@@ -10,7 +10,6 @@
 #ifndef STATECHART_H_
 #define STATECHART_H_
 
-#include <iostream>
 #include <memory>
 #include <type_traits>
 #include <variant>
