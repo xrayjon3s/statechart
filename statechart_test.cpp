@@ -155,6 +155,7 @@ HANDLE_EVENT(Root, B2) {
   return Switch(
       event, [&](EvFoo) { return stay(); },
       [&](EvToA2) { return A2::make(); },
+      [&](EvBar) { return B::make(); },
       [&](auto) { return defer(event, ctx); });
 }
 
@@ -315,8 +316,50 @@ TEST(StateChartTest, DeferHandler) {
   Root* state = A1::make();
   state = state->Dispatch(EvBar{}, &ctx);
 
-  // EvBar defers all the way to Root, which handles it with stay()
-  EXPECT_EQ(state, Root::make());
+  // EvBar defers all the way to Root, which handles it with stay(): the
+  // machine stays in A1, the current state, and nothing is exited or entered.
+  EXPECT_EQ(state, A1::make());
+  EXPECT_EQ(ctx.log, "");
+}
+
+// Test: stay() in a parent's handler, for an event a child deferred, keeps
+// the child as the current state (it must not exit the child).
+TEST(StateChartTest, ParentStayKeepsChild) {
+  Context ctx;
+  Root* state = Root::Start(A2::make(), &ctx);
+  ctx.log.clear();
+
+  // A2 defers EvBaz to A, which logs and returns stay().
+  state = state->Dispatch(EvBaz{}, &ctx);
+  EXPECT_EQ(state, A2::make());
+  EXPECT_EQ(ctx.log, "A:baz ");
+
+  // The machine still behaves as A2: A2's own transitions work.
+  state = state->Dispatch(EvToB2{}, &ctx);
+  EXPECT_EQ(state, B2::make());
+  EXPECT_EQ(ctx.log, "A:baz A2:exit A:exit B:entry B2:entry ");
+}
+
+// Test: stay() at the root, for an event deferred from two levels down.
+TEST(StateChartTest, RootStayKeepsGrandchild) {
+  Context ctx;
+  Root* state = Root::Start(B1::make(), &ctx);
+  ctx.log.clear();
+
+  state = state->Dispatch(EvQux{}, &ctx);  // B1 -> B -> Root: stay()
+  EXPECT_EQ(state, B1::make());
+  EXPECT_EQ(ctx.log, "");
+}
+
+// Test: a handler may still transition to an ancestor state explicitly.
+TEST(StateChartTest, ExplicitTransitionToParent) {
+  Context ctx;
+  Root* state = Root::Start(B2::make(), &ctx);
+  ctx.log.clear();
+
+  state = state->Dispatch(EvBar{}, &ctx);  // B2 handles EvBar: go to B
+  EXPECT_EQ(state, B::make());
+  EXPECT_EQ(ctx.log, "B2:exit ");
 }
 
 // Test: Child state overrides parent's event handler
