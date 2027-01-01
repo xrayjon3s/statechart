@@ -94,7 +94,7 @@ is recommended.
 
 ### Protected Methods (for use in event handlers)
 
-- `virtual Base* stay()` - Stay in current state
+- `static Base* stay()` - No transition: stay in the current state, even when returned by a parent's handler after `defer()`
 - `virtual Base* HandleEvent(...)` - Override to handle events
 - `virtual void Enter(_Context ctx)` - Override for entry action
 - `virtual void Exit(_Context ctx)` - Override for exit action

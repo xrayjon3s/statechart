@@ -42,7 +42,8 @@ Overloaded(Ts...) -> Overloaded<Ts...>;
 //   - Public: make(), defer(), Start(), Dispatch()
 //   - Protected: Enter(), Exit(), Switch(), Transition(), EnterState(),
 // ExitState()
-//   - Virtual: stay(), name(), Depth(), ParentState(), HandleEvent()
+//   - Static: stay() (no transition)
+//   - Virtual: name(), Depth(), ParentState(), HandleEvent()
 //   - Type aliases: Base, Parent, ParentType, _Event, _Context
 #define STATECHART(Name, _EventType, _ContextType)                            \
     class Name {                                                              \
@@ -59,8 +60,10 @@ Overloaded(Ts...) -> Overloaded<Ts...>;
             return &singleton;                                                \
         }                                                                     \
                                                                               \
-        /* stay() - Stay in the current state (returns this state) */         \
-        virtual Base* stay() { return this; }                                 \
+        /* stay() - No transition: the machine stays in its current       \
+         * state, whichever state's handler (after any defer) returns it.   \
+         * Returns nullptr, which Dispatch() reads as "no transition". */    \
+        static Base* stay() { return nullptr; }                               \
                                                                               \
         /* defer() - Delegate event handling to parent state */               \
         static Base* defer(const _Event& event, _Context ctx) {               \
@@ -80,7 +83,8 @@ Overloaded(Ts...) -> Overloaded<Ts...>;
         /* Dispatch() - Main entry point for event handling */                \
         Base* Dispatch(const _Event& event, _Context ctx) {                   \
             Base* next = this->HandleEvent(event, ctx);                       \
-            if (next && next != this) {                                       \
+            if (!next) return this; /* stay() */                              \
+            if (next != this) {                                               \
                 Transition(this, next, ctx);                                  \
             }                                                                 \
             return next;                                                      \
@@ -166,7 +170,7 @@ Overloaded(Ts...) -> Overloaded<Ts...>;
 // Generates a class that:
 //   - Inherits from Parent
 //   - Public static: make(), defer()
-//   - Virtual: stay(), name(), Depth(), ParentState(), Enter(), Exit(),
+//   - Virtual: name(), Depth(), ParentState(), Enter(), Exit(),
 // HandleEvent()
 #define STATE(HSM, Name, Parent)                                           \
     class Name : public Parent {                                           \
@@ -180,9 +184,6 @@ Overloaded(Ts...) -> Overloaded<Ts...>;
             static Name singleton;                                         \
             return &singleton;                                             \
         }                                                                  \
-                                                                           \
-        /* stay() - Stay in this state (returns this state) */             \
-        HSM::Base* stay() override { return this; }                        \
                                                                            \
         /* defer() - Delegate event handling to parent state */            \
         static HSM::Base* defer(const typename HSM::_Event& event,         \
